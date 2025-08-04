@@ -1,0 +1,133 @@
+{/*
+  Componente de navegación principal.
+  Utiliza Tailwind CSS para el diseño y la responsividad.
+  - La navegación es fija, centrada horizontalmente y aparece con una animación.
+  - Los colores cambian según el modo claro u oscuro.
+  - El tamaño de la fuente se ajusta en diferentes tamaños de pantalla (sm, md, lg).
+*/}
+<nav
+  id="mainNav"
+  class="fixed top-4 left-1/2 transform -translate-x-1/2 bg-transparent dark:bg-transparent text-black dark:text-white px-4 py-2 rounded-full flex items-center space-x-3 z-50 transition-all duration-300 text-[12px] sm:text-xs md:text-sm lg:text-xl whitespace-nowrap animate__animated animate__fadeInDown"
+>
+  {/*
+    Lista de enlaces de navegación.
+    - Cada enlace apunta a un ID dentro de la misma página (navegación de anclaje).
+    - El estilo cambia al pasar el cursor sobre ellos.
+  */}
+  <ul class="flex items-center space-x-3 font-semibold text-gray-700 dark:text-gray-300">
+    <li><a href="#item1" class="hover:text-blue-500">Item 1</a></li>
+    <li><a href="#item2" class="hover:text-blue-500">Item 2</a></li>
+    <li><a href="#item3" class="hover:text-blue-500">Item 3</a></li>
+    <li><a href="#item4" class="hover:text-blue-500">Item 4</a></li>
+  </ul>
+
+  {/*
+    Botón para alternar el modo oscuro/claro.
+    - Contiene un icono que cambia dinámicamente.
+    - Utiliza 'aria-label' para mejorar la accesibilidad.
+  */}
+  <button
+    id="toggleDark"
+    class="ml-2 text-lg text-blue-500 cursor-pointer hover:text-blue-700 transition-colors duration-300"
+    aria-label="Cambiar modo oscuro o claro"
+  >
+    {/*
+      El icono del tema se gestiona con JavaScript.
+      Se usa una clase genérica 'bi' para ser compatible con librerías de iconos como Bootstrap Icons.
+    */}
+    <i id="themeIcon" class="bi"></i>
+  </button>
+</nav>
+
+{/*
+  Primer script de JavaScript para el comportamiento de la barra de navegación.
+  La directiva 'is:inline' de Astro asegura que este script se inyecte directamente en el HTML.
+*/}
+<script is:inline>
+  // Se añade un escuchador de eventos para el desplazamiento de la página.
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('mainNav');
+    // Si el elemento de navegación no existe, la función se detiene para evitar errores.
+    if (!nav) return;
+
+    // Si el usuario se ha desplazado más de 10 píxeles, cambia el estilo de la barra de navegación.
+    if (window.scrollY > 10) {
+      // Se añade un fondo blanco o gris oscuro y una sombra.
+      nav.classList.add('bg-white', 'dark:bg-gray-700', 'shadow-lg');
+      // Se elimina el fondo transparente.
+      nav.classList.remove('bg-transparent', 'dark:bg-transparent');
+    } else {
+      // Si el usuario está al inicio de la página, vuelve al estilo original.
+      nav.classList.add('bg-transparent', 'dark:bg-transparent');
+      // Se eliminan el fondo y la sombra.
+      nav.classList.remove('bg-white', 'dark:bg-gray-700', 'shadow-lg');
+    }
+  });
+</script>
+
+
+
+{/*
+  Segundo script para gestionar el cambio entre el modo oscuro y claro.
+  Se añade la directiva 'is:inline' para que se ejecute en el cliente.
+*/}
+<script is:inline>
+  // Se espera a que el DOM esté completamente cargado antes de ejecutar el script.
+  window.addEventListener('DOMContentLoaded', () => {
+    const html = document.documentElement; // Accede al elemento <html>
+    const btn = document.getElementById('toggleDark'); // El botón para el cambio de tema
+    const icon = document.getElementById('themeIcon'); // El icono dentro del botón
+
+    // Función para actualizar el icono (sol o luna) según el tema actual.
+    function updateIcon() {
+      if (html.classList.contains('dark')) {
+        // Si el modo oscuro está activo, muestra la luna.
+        icon.classList.remove('bi-sun');
+        icon.classList.add('bi-moon');
+      } else {
+        // Si el modo claro está activo, muestra el sol.
+        icon.classList.remove('bi-moon');
+        icon.classList.add('bi-sun');
+      }
+    }
+
+    // Comprueba si hay una preferencia de tema guardada en el almacenamiento local.
+    // Si no existe, establece 'dark' como el tema por defecto.
+    if (!localStorage.getItem('theme')) {
+      localStorage.setItem('theme', 'dark');
+    }
+
+    // Aplica el tema guardado al elemento <html>.
+    if (localStorage.getItem('theme') === 'dark') {
+      html.classList.add('dark');
+    } else {
+      html.classList.remove('dark');
+    }
+
+    // Llama a la función para establecer el icono correcto al cargar la página.
+    updateIcon();
+
+    // Si el botón existe, se le añade un escuchador de eventos para el 'click'.
+    if (btn) {
+      btn.addEventListener('click', () => {
+        // Alterna la clase 'dark' en el elemento <html>.
+        html.classList.toggle('dark');
+        // Guarda la nueva preferencia de tema en el almacenamiento local.
+        localStorage.setItem(
+          'theme',
+          html.classList.contains('dark') ? 'dark' : 'light'
+        );
+        // Actualiza el icono para que coincida con el nuevo tema.
+        updateIcon();
+        // Mensaje en consola para depuración, mostrando el tema actual.
+       /* console.log(
+          'Theme toggled. Now:',
+          html.classList.contains('dark') ? 'dark' : 'light'
+        );*/
+      });
+    } else {
+      // Mensaje de advertencia si el botón no se encuentra, útil para depuración.
+      console.warn('Toggle button not found!');
+    }
+  });
+</script>
